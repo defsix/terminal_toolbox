@@ -1,9 +1,9 @@
 # terminal-setup
 
 One-stop shell provisioning scripts: git, zsh + Oh My Zsh, a Nerd Font, Oh My Posh,
-lsd, bat, fzf, zoxide, tmux, Superfile, fastfetch (a system-info fetch tool,
-the same one on every platform — nerdfetch was dropped in favor of it, see
-the Conventions bullet below), and btop (a resource monitor; btop4win on
+lsd, bat, fzf, zoxide, tmux, Superfile, fastfetch (a system-info fetch tool on every platform, plus
+nerdfetch on narrow Linux/Termux screens — see the last fetch bullet under
+Conventions), and btop (a resource monitor; btop4win on
 Windows). `gh` (the GitHub CLI) was deliberately left out — considered and
 rejected as not worth the added complexity unless it's something actually
 used day-to-day. Run interactively, each script opens with a
@@ -455,6 +455,18 @@ anyone who wants real zsh on Windows.
   confirming it gets commented (or, for the script's own tool, stripped)
   on the first run and stays that way — not re-commented, not
   duplicated — across reruns with a different theme.
+- **Banner picked by screen width (2 Dec 2026).** The three bash scripts
+  install fastfetch as before *and* nerdfetch (pinned to a release tag,
+  `NERDFETCH_VERSION`, downloaded as one script into `$HOME/.local/bin`).
+  The managed `.zshrc` block runs nerdfetch when `COLUMNS < 100` (a phone,
+  e.g. Termux with a large font, where fastfetch's logo + info wraps) and
+  fastfetch otherwise (Ubuntu: neofetch if fastfetch couldn't be
+  installed). Chosen once at shell start; no resize hook, on purpose (it
+  would clear the screen on every pinch-zoom). The stray-line comment-out
+  pass still matches bare `fastfetch`/`neofetch`/`nerdfetch` lines outside
+  the block; the block's own call starts with `if (( COLUMNS`, so it never
+  matches. Windows is unchanged (fastfetch only). This supersedes the
+  "nerdfetch dropped" part of the bullet below.
 - **Superseded: nerdfetch was replaced with fastfetch on every platform
   (Linux/Termux/CachyOS), and btop was added.** The nerdfetch- and
   Windows-only-fastfetch-specific details in the two bullets above (and

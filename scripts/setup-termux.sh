@@ -623,11 +623,28 @@ else
   echo "Couldn't find/generate $SPF_CONFIG — run 'spf' once yourself, then set theme = \"$SPF_THEME\" in it."
 fi
 
-echo "=== 11/12: fastfetch ==="
+echo "=== 11/12: fastfetch + nerdfetch ==="
 if ! command -v fastfetch &> /dev/null; then
   pkg install -y fastfetch || echo "Couldn't install fastfetch via pkg — skipping. Install manually from https://github.com/fastfetch-cli/fastfetch"
 else
   echo "already installed, skipping"
+fi
+
+# nerdfetch: a small POSIX-sh fetch script (penguin + ~6 lines with Nerd Font
+# icons). The managed .zshrc block below shows it instead of fastfetch when
+# the terminal is narrower than 100 columns (a phone, e.g. Termux with a big
+# font), where fastfetch's full logo + info wraps and breaks up. Pinned to a
+# release tag (not main) so a rerun installs exactly the version tested here;
+# one plain script, so no package manager or architecture matching needed.
+NERDFETCH_VERSION="v8.5.5"
+mkdir -p "$HOME/.local/bin"
+if curl -fsSL "https://raw.githubusercontent.com/ThatOneCalculator/NerdFetch/${NERDFETCH_VERSION}/nerdfetch" \
+     -o "$HOME/.local/bin/nerdfetch.tmp" && [ -s "$HOME/.local/bin/nerdfetch.tmp" ]; then
+  chmod +x "$HOME/.local/bin/nerdfetch.tmp" && mv "$HOME/.local/bin/nerdfetch.tmp" "$HOME/.local/bin/nerdfetch"
+  echo "nerdfetch ${NERDFETCH_VERSION} installed to ~/.local/bin (used on narrow screens)"
+else
+  rm -f "$HOME/.local/bin/nerdfetch.tmp"
+  echo "Couldn't download nerdfetch — narrow screens will just get fastfetch instead."
 fi
 
 echo "=== 12/12: btop ==="
@@ -644,10 +661,10 @@ touch "$HOME/.zshrc"
 if grep -qF "$MARK" "$HOME/.zshrc"; then
   sed -i "/^${MARK}\$/,/^${MARK_END}\$/d" "$HOME/.zshrc"
 fi
-# fastfetch is this script's own tool now (nerdfetch was dropped in favor
-# of it), so a pre-existing neofetch invocation, or a *stray* fastfetch/
-# nerdfetch call left outside the managed block (e.g. from before this
-# script switched away from nerdfetch), would otherwise print an extra
+# fastfetch + nerdfetch are this script's own tools (picked by screen
+# width inside the managed block), so a pre-existing neofetch invocation, or a
+# *stray* fastfetch/nerdfetch call left outside the managed block (e.g. from
+# an older version of this script), would otherwise print an extra
 # banner alongside the one the managed block below already adds. Comment
 # it out rather than deleting it, so it's disabled but the user can still
 # see it was there and restore it by hand if they want. Idempotent: a line
@@ -702,7 +719,12 @@ alias cat='bat'
 
 export FZF_DEFAULT_OPTS='--color=fg:$C_FG,bg:$C_BG,hl:$C_PURPLE --color=fg+:$C_FG,bg+:$C_MUTED,hl+:$C_PURPLE --color=info:$C_ORANGE,prompt:$C_GREEN,pointer:$C_PINK --color=marker:$C_PINK,spinner:$C_ORANGE,header:$C_MUTED'
 
-command -v fastfetch &> /dev/null && fastfetch
+# Banner: nerdfetch on narrow screens (under 100 columns, e.g. a phone with
+# a big font), where the full fastfetch layout wraps; fastfetch otherwise.
+# Picked once when the shell starts (resizing later doesn't redraw it).
+if (( COLUMNS < 100 )) && [[ -x \$HOME/.local/bin/nerdfetch ]]; then \$HOME/.local/bin/nerdfetch
+elif command -v fastfetch &> /dev/null; then fastfetch
+fi
 $MARK_END
 EOF
 
@@ -724,7 +746,8 @@ All done. Next steps:
      \`z\`/\`zi\` (learns your most-used directories).
   6. tmux is set to the $THEME theme (~/.tmux.conf) — start a session with
      tmux.
-  7. fastfetch runs automatically at the end of a new shell (uses your
+  7. A system-info banner runs at the end of each new shell: nerdfetch on
+     screens under 100 columns wide (a phone), fastfetch otherwise (uses your
      Nerd Font icons — install it manually from
      https://github.com/fastfetch-cli/fastfetch if the install above failed).
   8. btop is installed for a resource monitor — launch it with: btop
@@ -745,6 +768,8 @@ Installed tools reference — help command (setup/usage notes):
   zoxide     zoxide --help (usage: z <partial-dir-name>; zi for an interactive picker)
   tmux       man tmux (start a session with: tmux)
   Superfile  spf --help (launch with: spf)
-  fastfetch  fastfetch --help (runs automatically at the start of each new shell)
+  fastfetch  fastfetch --help (runs automatically at the start of each new shell
+             on screens 100+ columns wide)
+  nerdfetch  nerdfetch -h (runs instead of fastfetch on narrower screens, e.g. a phone)
   btop       btop --help (launch with: btop; q to quit, Esc for the menu)
 EOF

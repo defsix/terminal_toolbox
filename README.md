@@ -6,7 +6,8 @@ Font, [Oh My Zsh](https://ohmyz.sh), [Oh My Posh](https://ohmyposh.dev),
 [fzf](https://github.com/junegunn/fzf), [zoxide](https://github.com/ajeetdsouza/zoxide),
 [tmux](https://github.com/tmux/tmux), [Superfile](https://superfile.dev),
 [fastfetch](https://github.com/fastfetch-cli/fastfetch) (a system-info fetch
-tool), and [btop](https://github.com/aristocratos/btop) (a resource monitor —
+tool; [nerdfetch](https://github.com/ThatOneCalculator/NerdFetch) instead on
+narrow screens such as a phone), and [btop](https://github.com/aristocratos/btop) (a resource monitor —
 [btop4win](https://github.com/aristocratos/btop4win) is the Windows port).
 
 Run one interactively and it opens with a picker — 10 Nerd Fonts, 8 themes
@@ -103,11 +104,16 @@ pick up changes.
 - zoxide, a learning `cd` — `z`/`zi` jump to frecently-used directories
 - tmux, themed status bar (Linux/Termux only — no native Windows port; use WSL)
 - Superfile (`spf`), themed to match
-- [fastfetch](https://github.com/fastfetch-cli/fastfetch) runs automatically
-  at the end of a new shell on every platform (Windows uses the same tool
-  too). Every script comments out (never deletes) a pre-existing
-  fastfetch/neofetch invocation it finds in your shell config, so it doesn't
-  fight with the new one for stdout on every prompt.
+- A system-info banner runs automatically at the end of a new shell:
+  [fastfetch](https://github.com/fastfetch-cli/fastfetch) on screens 100+
+  columns wide, and the much smaller
+  [nerdfetch](https://github.com/ThatOneCalculator/NerdFetch) (penguin + 6
+  lines, Nerd Font icons) on narrower ones, such as a phone with a big
+  font, where fastfetch's layout wraps (Linux/Termux/CachyOS; Windows always
+  uses fastfetch). It's picked once when the shell starts. Every script
+  comments out (never deletes) a pre-existing fastfetch/neofetch/nerdfetch
+  invocation it finds in your shell config, so it doesn't fight with the
+  new one for stdout on every prompt.
 - [btop](https://github.com/aristocratos/btop) (`btop4win` on Windows), a
   resource monitor — launch it with `btop`
 
@@ -613,3 +619,21 @@ See `CLAUDE.md` for implementation notes and known platform quirks.
   scripts now set `set -g @dracula-show-fahrenheit false` in `.tmux.conf`,
   placed above the existing `run-shell .../dracula.tmux` line since the
   plugin reads its `@dracula-*` options when it runs, not lazily.
+
+### 2026-12-02
+
+- **nerdfetch is back, for narrow screens only.** On a phone with a large
+  Termux font, fastfetch's logo and info lines wrap and break up. The three
+  bash scripts now also install nerdfetch (pinned to `v8.5.5`, one script
+  in `~/.local/bin`), and the managed `.zshrc` block picks the banner by
+  width when the shell starts: nerdfetch under 100 columns, fastfetch
+  otherwise (Ubuntu still falls back to neofetch where fastfetch can't be
+  installed, e.g. 32-bit Pi). No redraw on resize, on purpose: it would
+  clear the screen on every pinch-zoom. Windows is unchanged.
+- Tested by running each script's install + `.zshrc` steps twice against a
+  throwaway `$HOME` pre-seeded with bare `nerdfetch` and `fastfetch` lines:
+  one managed block after the rerun, both stray lines commented, nerdfetch
+  downloaded, and the block shows nerdfetch at 45 columns and fastfetch at
+  150. An equivalent block was also set up and tested at both widths on five
+  machines the same day (Ubuntu 24.04 x86_64, Debian 12 arm64, Raspbian 12
+  armhf, Debian 13 arm64).
