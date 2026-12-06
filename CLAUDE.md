@@ -819,7 +819,7 @@ anyone who wants real zsh on Windows.
 
 ## Owner context
 
-Part of defsix's tooling alongside the 076.io ecosystem. Primary dev
+Part of the owner's personal tooling. Primary dev
 environment is Termux on Android; desktop is CachyOS. GitHub handle: defsix.
 
 ## Instructions for Claude (this repo)
